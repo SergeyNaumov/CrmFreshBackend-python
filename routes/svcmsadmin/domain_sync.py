@@ -22,6 +22,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
 from lib.background import enqueue, register_task
+from lib.authz import require_not_read_only
 from .common import manager, require_permission
 from .domain_scope import (
   COMMON_PARTS, CONSTRUCTOR_PARTS, DOMAIN_THEME_TABLES,
@@ -108,6 +109,7 @@ async def domain_sync_preview(request: Request, src_domain_id: int, dst_domain_i
 
 @router.post('/domain/sync/start')
 async def domain_sync_start(request: Request, r: SyncIn):
+  require_not_read_only(request)
   await require_permission(request, 'admin_main')
   db = request.state.engine.db_write
   mgr = manager(request)

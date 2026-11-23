@@ -11,6 +11,16 @@ def manager(request: Request):
     return getattr(request.state, 'manager', None) or {}
 
 
+def is_read_only_manager(request: Request):
+    mgr = manager(request)
+    return bool(mgr and mgr.get('read_only'))
+
+
+def require_not_read_only(request: Request, message='Вам запрещено вносить изменения'):
+    if is_read_only_manager(request):
+        raise PermissionError(message)
+
+
 async def has_permission(request: Request, *pnames):
     """Проверка права админа по admin_permissions -> permissions.pname."""
     if not pnames:

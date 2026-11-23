@@ -172,14 +172,17 @@ async def after_create_engine(s,request,errors=[]):
     host='.'.join(d[1:])
   
   s.manager=await s.db.query(
-    query='select manager_id id,full_access,login from manager where manager_id=%s',
+    query='select manager_id id,full_access,login,read_only from manager where manager_id=%s',
     values=[manager['id']],
     onerow=1
   )
 
   manager['host']=host
-  
+  manager['read_only']=1 if manager.get('read_only') else 0
+  s.manager['read_only']=manager['read_only']
+
   request.state.manager=manager
+  s.manager=manager
   
   project=await s.db.query(
     query='''

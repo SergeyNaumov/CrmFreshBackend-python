@@ -23,6 +23,9 @@ async def init(config: str, request: Request):
 
 @router.post('/{config}')
 async def process_transfere(R:dict, request: Request):
+    mgr = getattr(request.state, 'manager', None) or {}
+    if mgr.get('read_only'):
+        return {'success':False, 'errors':['Вам запрещено вносить изменения']}
 
     if R['action'] == 'transfere':
         form = await read_config(

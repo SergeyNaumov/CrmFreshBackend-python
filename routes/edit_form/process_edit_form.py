@@ -83,9 +83,13 @@ async def process_edit_form(**arg):
     return await form_update_or_insert(form)
   
   elif form.action == 'delete_file':
+    if form.read_only:
+      return {'success':False,'errors':['Вам запрещено удалять файлы']}
     return await form.DeleteFile()
   
   elif form.action == 'upload_file':
+    if form.read_only:
+      return {'success':False,'errors':['Вам запрещено загружать файлы']}
     return await form.UploadFile()
     
   else:

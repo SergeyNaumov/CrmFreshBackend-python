@@ -1,3 +1,4 @@
+from lib.authz import require_not_read_only
 # 2026-09-27: migrated core_routes.py, removed global s, engine is on request.state directly
 
 # 2026-09-27: removed from lib.engine import s (global)

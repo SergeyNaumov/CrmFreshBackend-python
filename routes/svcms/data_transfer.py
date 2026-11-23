@@ -24,6 +24,7 @@ from lib.svcmsmanager.ds_data_transfer import (
   EXPORT_PREFIX, IMPORT_PREFIX, TMP_DIR, TABLES, is_service, project_dir,
   sorted_tables, table_title,
 )
+from lib.authz import require_not_read_only
 # регистрирует фоновые задачи project_export / project_import
 from lib.svcmsmanager import ds_data_export, ds_data_import  # noqa: F401
 
@@ -127,6 +128,7 @@ async def data_import_preview(request: Request, file: UploadFile = File(...)):
   project_id = _project_id(request)
   if not project_id:
     return {'success': 0, 'errors': ['проект не определён']}
+  require_not_read_only(request)
   if not (file.filename or '').lower().endswith('.zip'):
     return {'success': 0, 'errors': ['ожидается файл .zip']}
 
@@ -183,6 +185,7 @@ async def data_import_start(request: Request, r: ImportStart):
   project_id = _project_id(request)
   if not project_id:
     return {'success': 0, 'errors': ['проект не определён']}
+  require_not_read_only(request)
   if r.mode not in ('replace', 'merge'):
     return {'success': 0, 'errors': ['неизвестный режим: ' + r.mode]}
   if not re.match(r'^[a-zA-Z0-9_\-]+$', r.import_id):

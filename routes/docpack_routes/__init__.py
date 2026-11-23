@@ -1,3 +1,4 @@
+from lib.authz import require_not_read_only
 from fastapi import APIRouter, Request #, File, UploadFile, Form, Depends
 from lib.all_configs import read_config
 #import datetime as dt
@@ -64,6 +65,9 @@ async def get_list(config:str, field_name:str, R:dict,request:Request): #
     )
     action=R['action']
     field=form.get_field(field_name)
+
+    if getattr(form,'read_only',0) and action != 'list':
+        return {'success':False,'errors':['Вам запрещено вносить изменения']}
     
     if action=='list':
         return await action_list(form,field)

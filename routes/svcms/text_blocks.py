@@ -10,6 +10,7 @@
 from fastapi import APIRouter, File, Form, Request, UploadFile
 
 from lib.svcmsmanager import block_images
+from lib.authz import require_not_read_only
 
 
 router = APIRouter()
@@ -40,5 +41,6 @@ async def block_images_upload(request: Request,
   pid = _project_id(request)
   if not pid:
     return {'success': False, 'errors': ['не выбран проект']}
+  require_not_read_only(request)
   raw = await file.read()
   return block_images.save_image(pid, folder, file.filename or '', raw)

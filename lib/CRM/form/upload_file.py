@@ -6,6 +6,8 @@ from pathlib import Path
 
 async def upload_file(form):
     R=form.R
+    if getattr(form,'read_only',0):
+      return {'success':0,'errors':['Вам запрещено загружать файлы']}
     name=exists_arg('name',R)
     field=None
     

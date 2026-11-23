@@ -60,6 +60,10 @@ async def change_price(form,ids):
     R=form.R
     value=R.get('value')
 
+    if form.read_only:
+        form.errors.append('Вам запрещено изменять значения')
+        return
+
     name=R.get('name')
     if not(name):
         form.errors.append('отсутствует параметр name')

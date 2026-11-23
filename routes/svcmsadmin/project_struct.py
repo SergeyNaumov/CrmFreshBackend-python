@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
 from lib.background import enqueue, register_task
+from lib.authz import require_not_read_only
 from .common import manager, require_permission
 
 
@@ -121,6 +122,7 @@ class StructStart(BaseModel):
 
 @router.post('/project/struct/start')
 async def project_struct_start(request: Request, r: StructStart):
+  require_not_read_only(request)
   await require_permission(request, 'admin_main')
   mgr = manager(request)
   task_id = await enqueue(

@@ -40,6 +40,9 @@ async def ajax_get(config:str,ajax_name:str,request: Request):
 @router.post('/ajax/{config}/{ajax_name}')
 @router.get('/ajax/{config}/{ajax_name}')
 async def ajax(config:str,ajax_name:str,R: dict, request: Request):
+  mgr = getattr(request.state, 'manager', None) or {}
+  if request.method == 'POST' and mgr.get('read_only'):
+    return {'success':0,'errors':['Вам запрещено вносить изменения'],'result':[]}
   success=1
   errors=[]
   form=await read_config(

@@ -25,6 +25,8 @@ async def get_result(R: dict, request: Request):
       # обращение к form.GROUP_BY давало 500 с traceback
       if is_errors(form):
         return {'success':0,'errors':form.errors}
+      if getattr(form, 'read_only', 0) and R.get('plugin'):
+        return {'success':0,'errors':['Вам запрещено вносить изменения']}
       if exists_arg('page',R):
         page=str(R['page'])
         if page.isnumeric(): form.page=page

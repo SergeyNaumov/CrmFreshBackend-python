@@ -67,6 +67,7 @@ async def get_list(R:dict, request: Request): #
     response['filedir']=form.filedir_http
     response['success']=success
     response['errors']=form.errors
+    response['read_only']=bool(getattr(form,'read_only',0))
 
     # отдаём табы (если есть)
     if hasattr(form,'tabs') and len(form.tabs):
@@ -87,6 +88,8 @@ async def save_value(R:dict, request: Request):
         R=R,
         script='const'
     )
+    if getattr(form,'read_only',0):
+        return {'success':False,'errors':['Вам запрещено сохранять изменения'],'value':R.get('value')}
     const_fld=None
 
     if not('name' in R) or not('value' in R):

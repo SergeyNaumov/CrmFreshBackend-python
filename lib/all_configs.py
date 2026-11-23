@@ -361,6 +361,19 @@ async def read_config(**arg):
       request.state.manager=await get_permissions_for(form,login)
 
   form.manager=request.state.manager
+
+  # Read-only менеджер админки сайтов: форсируем режим только просмотр.
+  # Ставим до default_config_attr, чтобы make_delete/make_create вывелись корректно,
+  # и повторно перед return — на случай, если events/конфиг переопределили флаги.
+  def _apply_manager_read_only(f):
+    mgr = getattr(f, 'manager', None) or {}
+    if mgr.get('read_only'):
+      f.read_only = 1
+      f.not_create = 1
+      f.make_delete = 0
+      f.make_create = 0
+
+  _apply_manager_read_only(form)
   
   # Атрибуты по умолчанию
   if exists_arg('id',arg): form.id=arg['id']
@@ -389,6 +402,7 @@ async def read_config(**arg):
   await form.run_all_before_code()
   gfv = await form.get_fields_values()
   
+  _apply_manager_read_only(form)
   print('REQUEST: ',form.request)
   return form
 

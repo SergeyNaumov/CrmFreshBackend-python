@@ -19,6 +19,9 @@ async def post_actions(config:str, R:dict, request: Request): #
     script='video_list'
   )
 
+  if getattr(form,'read_only',0):
+    return {'success':0,'errors':['Вам запрещено вносить изменения'],'log':form.log,'R':R}
+
   if form.action=='open_video' and form.table_stat_open:
     rec_id= await form.db.save(
       table=form.table_stat_open,

@@ -1,3 +1,4 @@
+from lib.authz import require_not_read_only
 from fastapi import APIRouter #, File, UploadFile, Form, Depends
 from fastapi import Request, WebSocket, WebSocketDisconnect
 from config import config as sysconfig
@@ -39,6 +40,7 @@ async def init(request: Request):
 # Отправка задачи в GPT
 @router.post('/send-task')
 async def send_request_to_gpt(request: Request,r:RequestTask):
+    require_not_read_only(request)
     gpt_assist_rules=sysconfig.get('gptassist_rules')
     task_id=gen_pas(50)
     await request.state.engine.db.save(

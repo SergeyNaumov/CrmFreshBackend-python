@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from config import config as sysconfig
 from lib.background import enqueue, register_task
 from lib.password import hash_password
+from lib.authz import require_not_read_only
 from .common import manager, require_permission, create_domain_rkn
 from .domain_scope import copy_domain_constructor
 from .project_clone import COLS as CLONE_COLS
@@ -776,6 +777,7 @@ class CreateIn(BaseModel):
 
 @router.post('/project/create/start')
 async def project_create_start(request: Request, r: CreateIn):
+  require_not_read_only(request)
   await require_permission(request, 'admin_main')
   db = request.state.engine.db_write
   mgr = manager(request)

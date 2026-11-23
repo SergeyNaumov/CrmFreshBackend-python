@@ -513,6 +513,7 @@ async def _theme_json_db(db, row, domain_id):
 
 @router.post('/init')
 async def page_constructor_init(request: Request, r: InitIn):
+    require_not_read_only(request)
     db = request.state.engine.db_read
     scope_errs = await _project_scope_error(db, request, r.domain_id)
     if scope_errs:
@@ -592,6 +593,7 @@ async def page_get(request: Request, page_id: int):
 
 @router.post('/page/save')
 async def page_save(request: Request, r: PageSaveIn):
+    require_not_read_only(request)
     db = request.state.engine.db_write
     scope_errs = await _project_scope_error(db, request, r.domain_id)
     if scope_errs:
@@ -654,6 +656,7 @@ async def page_save(request: Request, r: PageSaveIn):
 
 @router.post('/page/{page_id}/delete')
 async def page_delete(request: Request, page_id: int):
+    require_not_read_only(request)
     db = request.state.engine.db_write
     p = await db.query(
         query='SELECT domain_id FROM domain_page WHERE id=%s',
@@ -679,6 +682,7 @@ async def structure_get(request: Request, domain_id: int):
 
 @router.post('/structure/save')
 async def structure_save(request: Request, r: StructureSaveIn):
+    require_not_read_only(request)
     db = request.state.engine.db_write
     scope_errs = await _project_scope_error(db, request, r.domain_id)
     if scope_errs:
@@ -744,6 +748,7 @@ async def _copy_domain_pages_to_set(db, domain_id, set_id):
 
 @router.post('/base-pages')
 async def base_pages(request: Request, r: BasePagesIn):
+    require_not_read_only(request)
     db = request.state.engine.db_write
     scope_errs = await _project_scope_error(db, request, r.domain_id)
     if scope_errs:
@@ -821,6 +826,7 @@ async def base_sets_list(request: Request):
 
 @router.post('/base-sets/create')
 async def base_set_create(request: Request, r: BaseSetCreateIn):
+    require_not_read_only(request)
     db = request.state.engine.db_write
     if r.domain_id:
         scope_errs = await _project_scope_error(db, request, r.domain_id)
@@ -847,6 +853,7 @@ async def base_set_create(request: Request, r: BaseSetCreateIn):
 
 @router.post('/base-sets/rename')
 async def base_set_rename(request: Request, r: BaseSetRenameIn):
+    require_not_read_only(request)
     db = request.state.engine.db_write
     name = (r.name or '').strip()
     if not name:
@@ -869,6 +876,7 @@ async def base_set_rename(request: Request, r: BaseSetRenameIn):
 
 @router.post('/base-sets/update-from-domain')
 async def base_set_update_from_domain(request: Request, r: BaseSetDomainIn):
+    require_not_read_only(request)
     db = request.state.engine.db_write
     scope_errs = await _project_scope_error(db, request, r.domain_id)
     if scope_errs:
@@ -892,6 +900,7 @@ async def base_set_update_from_domain(request: Request, r: BaseSetDomainIn):
 
 @router.post('/base-sets/delete')
 async def base_set_delete(request: Request, r: BaseSetIdIn):
+    require_not_read_only(request)
     db = request.state.engine.db_write
     st = await db.query(
         query='SELECT id, name, is_default FROM base_pages_set WHERE id=%s',
@@ -932,6 +941,7 @@ async def theme_get(request: Request, domain_id: int):
 
 @router.post('/theme/save')
 async def theme_save(request: Request, r: ThemeSaveIn):
+    require_not_read_only(request)
     if r.axis not in THEME_AXES:
         return {'success': False, 'errors': ['неизвестная ось темы']}
     db = request.state.engine.db_write
@@ -1147,6 +1157,7 @@ async def scheme_css(request: Request, axis: str, name: str, domain_id: int = 0)
 
 @router.post('/theme-schemes/save')
 async def scheme_save(request: Request, r: SchemeSaveIn):
+    require_not_read_only(request)
     if r.axis not in THEME_TABLES:
         return {'success': False, 'errors': ['неизвестная ось темы']}
     name = (r.name or '').strip()
@@ -1178,6 +1189,7 @@ async def scheme_save(request: Request, r: SchemeSaveIn):
 
 @router.post('/theme-schemes/{axis}/{name}/delete')
 async def scheme_delete(request: Request, axis: str, name: str, domain_id: int = 0):
+    require_not_read_only(request)
     if axis not in THEME_TABLES:
         return {'success': False, 'errors': ['неизвестная ось темы']}
     scope = int(domain_id or 0)

@@ -1,3 +1,4 @@
+from lib.authz import require_not_read_only
 from fastapi import APIRouter, Request #, File, UploadFile, Form, Depends
 from lib.all_configs import read_config
 from lib.CRM.form.get_values_for_select_from_table import get_values_for_select_from_table
@@ -56,6 +57,7 @@ async def get_list(config: str, R:dict,request:Request): #
 # Поиск
 @router.post('/{config}/search')
 async def search(config: str, R: dict, request: Request):
+    require_not_read_only(request)
     form=await read_config(
         request=request,
         action='search',

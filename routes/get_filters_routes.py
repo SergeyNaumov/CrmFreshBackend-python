@@ -149,7 +149,8 @@ async def get_filters_controller(config: str, R:dict, request: Request):
     'permissions':{
       'make_create':make_create,
       'make_delete':form.make_delete,
-      'not_edit':form.not_edit
+      'not_edit':form.not_edit,
+      'read_only':bool(getattr(form,'read_only',0))
     },
     'on_filters':form.on_filters,
     'search_plugin':form.search_plugin,

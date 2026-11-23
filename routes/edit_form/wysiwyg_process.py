@@ -92,6 +92,8 @@ async def wysiwyg_process(**arg):
   check_path(path,errors)
   #print('action:',action,' errors:',errors,'path: ',path)
   if not len(errors):
+    if action in ('create_folder','delete','upload') and getattr(form,'read_only',0):
+        return {'success':0,'errors':['Вам запрещено вносить изменения']}
     if action == 'file_list':
         file_list,error=get_file_list(path=path,errors=errors,form=form)
         #print('file_list:',file_list)

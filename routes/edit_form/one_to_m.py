@@ -28,6 +28,9 @@ async def process_one_to_m(**arg):
   if not field:
     return {'success':0,errors:'имя поля не указано или указано не верно'}
 
+  if getattr(form,'read_only',0) and form.action in ('insert','update','update_field','delete','delete_file','upload_file','sort'):
+    return {'success':0,'errors':['Вам запрещено вносить изменения']}
+
   if form.action in ['insert','update']:
     return await insert_or_update(form,field,arg)
 

@@ -73,13 +73,21 @@ def _err(*messages) -> dict:
 
 # ---------- безопасность путей ----------
 
-async def _get_chroot(config: str, request: Request) -> Path:
+async def _get_form(config: str, request: Request):
     form = await read_config(
         request=request,
         config=config,
         script="file_navigator",
     )
+    return form
 
+
+async def _get_chroot(config: str, request: Request) -> Path:
+    form = await _get_form(config, request)
+    return _form_chroot(form)
+
+
+def _form_chroot(form) -> Path:
     root = getattr(form, "root_directory", None)
     if not root:
         raise ValueError("root_directory не задан")
@@ -96,6 +104,12 @@ async def _get_chroot(config: str, request: Request) -> Path:
         raise ValueError("chroot не существует или не является каталогом")
 
     return chroot
+
+
+def _check_read_only(form):
+    if getattr(form, 'read_only', 0):
+        return _err('Вам запрещено вносить изменения')
+    return None
 
 
 def _safe_path(chroot: Path, rel: str | None) -> Path:
@@ -142,7 +156,10 @@ async def get_root(config: str, request: Request):
         config=config,
         script="file_navigator",
     )
-    return form.root_directory
+    return {
+        "root_directory": form.root_directory,
+        "read_only": bool(getattr(form, 'read_only', 0)),
+    }
 
 
 # ---------- чтение каталога ----------
@@ -189,7 +206,10 @@ async def read_dir_endpoint(config: str, R: ReadDirIn, request: Request):
 @router.post("/{config}/writefile")
 async def write_file_endpoint(config: str, R: WriteFileIn, request: Request):
     try:
-        chroot = await _get_chroot(config, request)
+        form = await _get_form(config, request)
+        if err := _check_read_only(form):
+            return err
+        chroot = _form_chroot(form)
         target = _safe_path(chroot, R.dir)
 
         if target.exists() and target.is_dir():
@@ -267,7 +287,10 @@ async def raw_endpoint(config: str, request: Request, dir: str = ".", download: 
 @router.post("/{config}/mkdir")
 async def mkdir_endpoint(config: str, R: MkDirIn, request: Request):
     try:
-        chroot = await _get_chroot(config, request)
+        form = await _get_form(config, request)
+        if err := _check_read_only(form):
+            return err
+        chroot = _form_chroot(form)
         target = _safe_path(chroot, R.dir)
 
         if target == chroot or target.exists():
@@ -291,7 +314,10 @@ async def mkdir_endpoint(config: str, R: MkDirIn, request: Request):
 @router.post("/{config}/delete")
 async def delete_endpoint(config: str, R: DeleteIn, request: Request):
     try:
-        chroot = await _get_chroot(config, request)
+        form = await _get_form(config, request)
+        if err := _check_read_only(form):
+            return err
+        chroot = _form_chroot(form)
         target = _safe_child(chroot, R.dir, R.name)
 
         if target == chroot:
@@ -320,7 +346,10 @@ async def delete_endpoint(config: str, R: DeleteIn, request: Request):
 @router.post("/{config}/move")
 async def move_endpoint(config: str, R: MoveIn, request: Request):
     try:
-        chroot = await _get_chroot(config, request)
+        form = await _get_form(config, request)
+        if err := _check_read_only(form):
+            return err
+        chroot = _form_chroot(form)
 
         src = _safe_child(chroot, R.from_dir, R.name)
         dst_dir = _safe_path(chroot, R.to_dir)
@@ -356,7 +385,10 @@ async def move_endpoint(config: str, R: MoveIn, request: Request):
 @router.post("/{config}/rename")
 async def rename_endpoint(config: str, R: RenameIn, request: Request):
     try:
-        chroot = await _get_chroot(config, request)
+        form = await _get_form(config, request)
+        if err := _check_read_only(form):
+            return err
+        chroot = _form_chroot(form)
 
         src = _safe_child(chroot, R.dir, R.name)
         dst = _safe_child(chroot, R.dir, R.new_name)

@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from config import config as sysconfig
 from lib.background import enqueue, register_task
+from lib.authz import require_not_read_only
 from .common import manager, require_permission
 
 
@@ -234,6 +235,7 @@ class CloneStart(BaseModel):
 
 @router.post('/project/clone/start')
 async def project_clone_start(request: Request, r: CloneStart):
+  require_not_read_only(request)
   await require_permission(request, 'admin_main')
   mgr = manager(request)
   task_id = await enqueue(

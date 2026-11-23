@@ -1,3 +1,4 @@
+from lib.authz import require_not_read_only
 from fastapi import APIRouter, Request
 router = APIRouter()
 # {"subscriptionId":"3df9db17-3d2c-4ad7-929b-b483e0b6377b","expires":3600}
@@ -10,6 +11,9 @@ async def beeline_get(subscriptionId:str):
     return {'detail':'thanks'}
 
 @router.post('/subscription')
-async def beeline_post(R:dict):
+async def beeline_post(R:dict, request: Request):
+    mgr = getattr(request.state,'manager',None) or {}
+    if mgr.get('read_only'):
+        return {'detail':'forbidden'}
     print('BEELINE POST:',R)
     return {'detail':'thanks'}

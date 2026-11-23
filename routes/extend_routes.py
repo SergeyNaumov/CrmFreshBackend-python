@@ -8,6 +8,9 @@ router = APIRouter()
 
 @router.post('/extend/KLADR')
 async def kladr(R: dict, request: Request):
+  mgr = getattr(request.state,'manager',None) or {}
+  if mgr.get('read_only'):
+    return {'success':0,'errors':['Вам запрещено вносить изменения']}
   action='onestring'
   errors=[]
   if 'action' in R:

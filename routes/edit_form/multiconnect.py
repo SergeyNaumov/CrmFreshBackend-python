@@ -92,6 +92,8 @@ async def multiconnect_process(**arg):
     form.errors.append(f'multiconnect: поле с именем {field_name} не найдено')
 
   if action == 'add_tag' and 'header' in R:
+      if getattr(form,'read_only',0):
+        return {'success':False,'errors':['Вам запрещено вносить изменения'],'log':form.log}
       tag_id=None
       if not R['header']:
         form.errors.append('новый тэг не указан')

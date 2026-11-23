@@ -1,3 +1,4 @@
+from lib.authz import require_not_read_only
 from fastapi import APIRouter, Request #, File, UploadFile, Form, Depends
 from lib.all_configs import read_config
 
@@ -18,6 +19,8 @@ async def post_actions(config:str, R:dict, request: Request): #
     #values=values,
     script='video_list'
   )
+  if getattr(form,'read_only',0):
+    return {'success':0,'errors':['Вам запрещено вносить изменения'],'log':form.log,'R':R}
 
   if form.action=='open_video' and form.table_stat_open:
     rec_id = await form.db.save(

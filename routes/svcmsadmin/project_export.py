@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from config import config as sysconfig
 from lib.background import enqueue, register_task
+from lib.authz import require_not_read_only
 from .common import manager, require_permission
 
 
@@ -120,6 +121,7 @@ async def project_export_info(request: Request, project_id: int):
 
 @router.post('/project/export/start')
 async def project_export_start(request: Request, r: ExportStart):
+  require_not_read_only(request)
   await require_permission(request, 'admin_main')
   mgr = manager(request)
   task_id = await enqueue(
@@ -134,6 +136,7 @@ async def project_export_start(request: Request, r: ExportStart):
 
 @router.post('/project/export/drop')
 async def project_export_drop(request: Request, r: ExportStart):
+  require_not_read_only(request)
   await require_permission(request, 'admin_main')
   mgr = manager(request)
   task_id = await enqueue(

@@ -187,6 +187,8 @@ async def admin_tree_run(**arg):
 
 
   if form.action == 'add_branch_plain':
+      if form.read_only or form.not_create:
+        return {'success':0,'errors':['Вам запрещено создавать разделы']}
       headers=exists_arg('header',R).split("\n")
       data_for_multi=[]
       for h in headers:
@@ -278,6 +280,8 @@ async def admin_tree_run(**arg):
       }
 
   elif form.action == 'sort':
+    if form.read_only:
+      return {'success':0,'errors':['Редактирование запрещено!']}
     if form.sort:
       where=[f'{form.work_table_id}=%s']
       add_where_foreign_key(form,where)

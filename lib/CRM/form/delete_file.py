@@ -4,6 +4,8 @@ async def delete_file(form,arg={}):
   # удаляет файл со всеми миниатюрами
 
   R=form.R
+  if getattr(form,'read_only',0):
+    return {'success':0,'errors':['Вам запрещено удалять файлы']}
   name=R['name']
   field=None
   

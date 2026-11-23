@@ -1,3 +1,4 @@
+from lib.authz import require_not_read_only
 import os
 from xml.sax.saxutils import escape
 
@@ -75,6 +76,7 @@ register_task('svcmsadmin', 'project_sitemap', run_project_sitemap)
 
 @router.post('/project/sitemap/start')
 async def project_sitemap_start(request: Request, r: SitemapStart):
+  require_not_read_only(request)
   manager = request.state.manager or {}
   task_id = await enqueue(
     config='svcmsadmin',

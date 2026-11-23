@@ -9,6 +9,7 @@ import subprocess
 from email.mime.text import MIMEText
 
 from fastapi import APIRouter, Request
+from lib.authz import require_not_read_only
 
 from config import config
 from db import get_strateg_db
@@ -189,6 +190,7 @@ async def startpage_user_info(request: Request):
 
 @router.post('/startpage/request')
 async def startpage_request(R: dict, request: Request):
+  require_not_read_only(request)
   s = request.state.engine
   errors = []
   manager = getattr(request.state, 'manager', None) or {}

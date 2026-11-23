@@ -32,6 +32,9 @@ def remove_tmp_file(parser, R):
 
 @router.post('/{config}')
 async def process_parser_excel(config: str, R:dict, request: Request):
+    mgr = getattr(request.state, 'manager', None) or {}
+    if mgr.get('read_only'):
+        return {'success':False,'errors':['Вам запрещено вносить изменения']}
 
     config_folder=sysconfig.get('config_folder')
 

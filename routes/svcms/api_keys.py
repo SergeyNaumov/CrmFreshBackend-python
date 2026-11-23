@@ -20,6 +20,7 @@ from pydantic import BaseModel
 
 from db import get_db
 from lib.svcmsmanager import api_doc, ds_api
+from lib.authz import require_not_read_only
 
 router = APIRouter()
 
@@ -87,6 +88,7 @@ async def api_key_generate(request: Request, r: KeyGenerate):
   project_id = _project_id(request)
   if not project_id:
     return _fail(['проект не определён'])
+  require_not_read_only(request)
 
   db = get_db()
   if r.scopes:
@@ -109,6 +111,7 @@ async def api_key_revoke(request: Request):
   project_id = _project_id(request)
   if not project_id:
     return _fail(['проект не определён'])
+  require_not_read_only(request)
   db = get_db()
   await ds_api.revoke_key(db, project_id)
   return _ok({'settings': await ds_api.get_settings(db, project_id)})
@@ -126,6 +129,7 @@ async def api_settings_save(request: Request, r: ApiSettings):
   project_id = _project_id(request)
   if not project_id:
     return _fail(['проект не определён'])
+  require_not_read_only(request)
   db = get_db()
   await ds_api.save_settings(
     db, project_id,
@@ -168,6 +172,7 @@ async def api_log_clear(request: Request, r: LogClear = LogClear()):
   project_id = _project_id(request)
   if not project_id:
     return _fail(['проект не определён'])
+  require_not_read_only(request)
   db = get_db()
   days = await ds_api.clear_log(db, project_id, r.days)
   return _ok({'kept_days': days})
