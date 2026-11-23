@@ -22,6 +22,10 @@ CONST_FIELDS = [
     # Текст и адрес редактируются здесь; пустой текст — строка не выводится.
     ('main',   'topbar_note',     'Текст в топбаре',               'text'),
     ('main',   'topbar_note_url', 'Ссылка для текста в топбаре',   'text'),
+    # Заголовок главной (блок h1) и его выключатель. Текст читает
+    # block/h1.html; main_h1_show=0 — блок не рендерится (без правки страниц).
+    ('main',   'main_h1',         'Заголовок на главной (H1)',     'text'),
+    ('main',   'main_h1_show',    'Показывать заголовок на главной', 'select'),
 
     ('addr',   'address',       'Адрес',                          'textarea'),
     ('addr',   'map_lat',       'Широта',                         'text'),
@@ -92,6 +96,12 @@ HEADER_SEARCH_VALUES = [
     {'v': '0', 'd': 'Скрыть'},
 ]
 
+# Выключатель заголовка главной (block/h1.html): 0 — скрыть, пусто/1 — показать.
+MAIN_H1_SHOW_VALUES = [
+    {'v': '1', 'd': 'Показывать'},
+    {'v': '0', 'd': 'Скрыть'},
+]
+
 # --- Подсказки к SEO-шаблонам ------------------------------------------------
 # Движок подставляет значения из записи (sites/lib/dsengine/process_page.py::
 # _seo_context). Набор переменных зависит от раздела; под каждым полем
@@ -116,6 +126,7 @@ SEO_VAR_LIST = {
 FIELD_EXTRA = {
     'header_layout': {'values': HEADER_LAYOUT_VALUES},
     'header_search': {'values': HEADER_SEARCH_VALUES},
+    'main_h1_show': {'values': MAIN_H1_SHOW_VALUES},
 }
 # Подсказка под каждым полем SEO-шаблона (title/description/keywords).
 FIELD_EXTRA.update({
