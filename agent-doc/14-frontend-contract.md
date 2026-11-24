@@ -14,6 +14,13 @@ Vuetify 3). Конфиг бэкенда — это **схема админист
 
 Пункт: `{header, type, value, params, icon, child[], id}`.
 
+`icon` рендерится через `v-icon` → `LegacyIcon` ([icon-system.md](icon-system.md)).
+Писать только `fa fa-<name>` / `fas|far|fab fa-<name>` из free-набора
+(`dist/fontawesome/all.css`), `mdi-<name>` или голое имя Material Icons.
+`fa-duotone`/`fa-light`/`fa-thin`/`fa-sharp` (FontAwesome Pro) не подключены:
+`fa-duotone fa-image` выводится текстом поверх названия пункта, а
+`fa fa-duotone fa-suitcase` даёт пустую иконку.
+
 | `type`/`value` | Роут фронта | Компонент |
 |---|---|---|
 | `vue` + `admin-table` | `/vue/admin_table/<params.config>` | `AdminTable.vue` |

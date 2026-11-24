@@ -77,7 +77,7 @@ left_menu=[
          "type":"vue",
          "child":[],
          "params":{"config":"bot_rules"},
-         "icon":"fa-duotone fa-image"
+         "icon":"fa fa-robot"
       },
       {
          "header":"Слайдер изображений",
@@ -85,14 +85,14 @@ left_menu=[
          "type":"vue",
          "child":[],
          "params":{"config":"slider"},
-         "icon":"fa-duotone fa-image"
+         "icon":"fa fa-images"
       },
 
       {
          "header":"Кейсы",
          "value":"admin-tree",
          "type":"vue",
-         "icon":"fa fa-duotone fa-suitcase",
+         "icon":"fa fa-briefcase",
          "show":True,
          "child":[
                {
