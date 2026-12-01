@@ -230,6 +230,8 @@ DS_CLONE_RULES = [
   ('ds_catalog', {'parent_id': 'ds_catalog'}),
   ('ds_bottom_menu', {'parent_id': 'ds_bottom_menu'}),
   ('ds_service', {'parent_id': 'ds_service'}),
+  ('ds_service_faq', {'service_id': 'ds_service'}),
+  ('ds_service_galery', {'service_id': 'ds_service'}),
   ('ds_top_menu', {'parent_id': 'ds_top_menu'}),
   ('ds_zakaz', {}),
   ('ds_good', {'rubricator_id': 'ds_catalog', 'brand': 'ds_brands'}),

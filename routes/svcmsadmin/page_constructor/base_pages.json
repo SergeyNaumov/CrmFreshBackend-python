@@ -316,7 +316,7 @@
       ]
     },
     {
-      "url": "/services/{id}",
+      "url": "/service/{id}",
       "header": "Страница услуги",
       "blocks": [
         {
@@ -326,6 +326,13 @@
             "showPrice": true,
             "showRegion": true,
             "noIcons": false
+          }
+        },
+        {
+          "type": "contact_form",
+          "params": {
+            "header": "Свяжитесь с нами",
+            "sub": "Ответим на вопросы по услугам, срокам и стоимости в течение рабочего дня."
           }
         }
       ]

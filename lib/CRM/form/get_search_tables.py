@@ -41,10 +41,22 @@ async def get_search_tables(form,query):
         in_url_expr="CONCAT('%s', wt.id, '%s')" % (pre,post)
       else:
         in_url_expr="CONCAT('%s', wt.id)" % pre
+
+      # У struct_* таблиц с проектом в имени (struct_5830_news и т.п.) колонки
+      # project_id в wt нет — берём значение из поля/формы как литерал.
+      # Fallback на wt.<fk> — для таблиц, где FK реально лежит в строке.
+      fk=chpu_field.get('foreign_key') or 'project_id'
+      fk_val=chpu_field.get('foreign_key_value')
+      if fk_val in (None,'',0,'0'):
+        fk_val=getattr(form,'foreign_key_value',None)
+      if fk_val not in (None,'',0,'0'):
+        fk_cond="in_ext_url.%s=%s" % (fk, int(fk_val))
+      else:
+        fk_cond="in_ext_url.%s=wt.%s" % (fk, fk)
+
       form.QUERY_SEARCH_TABLES.append({
         't':'in_ext_url','a':'in_ext_url','lj':1,
-        'l':("in_ext_url.project_id=wt.project_id AND "
-             "in_ext_url.in_url="+in_url_expr),
+        'l':(fk_cond+" AND in_ext_url.in_url="+in_url_expr),
         'select_fields':['ext_url'],
       })
 

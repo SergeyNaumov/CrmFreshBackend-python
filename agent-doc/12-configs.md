@@ -266,8 +266,11 @@ async def permissions(form):
 | url есть, не менялся | не трогаем (переименование заголовка не ломает старый адрес) |
 
 В списках поле — колонка «URL (ЧПУ)» и фильтр по url: `get_search_tables.py`
-автоматически добавляет `LEFT JOIN in_ext_url` (по `chpu_in_url`-шаблону),
-`get_search_where.py` ищет по `in_ext_url.ext_url LIKE`.
+автоматически добавляет `LEFT JOIN in_ext_url` (по шаблону `in_url` из поля),
+`get_search_where.py` ищет по `in_ext_url.ext_url LIKE`. Для таблиц без
+колонки `project_id` в `wt` (типично `struct_<project>_*`) join использует
+литерал `in_ext_url.project_id=<foreign_key_value>` из поля/формы; если
+значение не задано — fallback `in_ext_url.<fk>=wt.<fk>`.
 
 ### Живая генерация (ajax)
 
@@ -384,3 +387,41 @@ async def get_parser(arg):
    `/edit-form/<config>`, `/get-filters/<config>` и т.д.
 5. Проверь: `export config=config_svcms_manager && .venv/bin/uvicorn --reload
    --port=5000 --workers 1 main:app`, затем `curl`. Тестов нет.
+
+## Карточка услуги DS-конструктора (demo1–demo6)
+
+Общий конфиг живёт в движке:
+`/var/www/svcms-async/manager/backend/conf/ds_service/__init__.py`. Он используется
+всеми проектами 5837–5842 (проектных переопределений нет) и содержит:
+
+- пять WYSIWYG-полей `what_included`, `stages`, `terms`, `cost_terms`, `warranty`;
+- FAQ `1_to_m` → `ds_service_faq` (`foreign_key='service_id'`, сортировка и
+  `enabled`);
+- галерею `1_to_m` → `ds_service_galery` с `type:'file'`,
+  `filedir='./files/project_[project_id]/service_galery'`, `to_webp` и тремя
+  ресайзами (`400x300`, `800x600`, `1260x945`).
+
+Миграция БД (идемпотентная, запуск из корня backend-репозитория):
+
+```bash
+export config=config_svcms_manager
+.venv/bin/python -m db.migrate_ds_service_sections
+```
+
+Она добавляет текстовые поля/`price` при отсутствии и создаёт
+`ds_service_galery`; `ds_service_faq` существовала раньше. Рендер вкладок, FAQ,
+галереи и AJAX описан в движке `agent-doc/pages/06_service_pages.md`.
+
+При добавлении дочерней DS-таблицы одного конфига недостаточно:
+
+1. `lib/svcmsmanager/ds_data_transfer.py`: `TABLES` с
+   `refs={'service_id':'ds_service'}`; для галереи ещё `FILE_COLS['photo'] =
+   'service_galery'`. Подробнее — `docs-developer/21-ds-data-transfer.md`.
+2. `routes/svcmsadmin/project_create.py`: `DS_CLONE_RULES` для
+   `ds_service_faq` и `ds_service_galery`, чтобы при клонировании ремапились
+   `service_id`.
+3. `svcms-templates/tools/{export_to_mysql,dump_from_json,deploy_project_data}.py`:
+   схема, порядок удаления/вставки и ремап ссылок.
+4. Базовая страница `routes/svcmsadmin/page_constructor/base_pages.json` имеет
+   URL `/service/{id}` и порядок `service_detail → contact_form` (header/footer
+   добавляются структурой сайта).

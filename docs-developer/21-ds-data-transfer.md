@@ -81,6 +81,15 @@ files/<путь>           # содержимое files/project_<src> БЕЗ с�
 `ds_zakaz_good.* → ds_zakaz/ds_good`. Деревья `parent_id` — у `ds_catalog`,
 `ds_service`, `ds_top_menu`, `ds_bottom_menu`.
 
+Детальная услуга дополнительно зарегистрирована:
+
+- `ds_service_faq` (`order=226`, `refs={'service_id':'ds_service'}`);
+- `ds_service_galery` (`order=228`, тот же `refs`);
+- `FILE_COLS['ds_service_galery'] = {'photo':'service_galery'}` — архив включает
+  base-фото и `_mini1..3`; при импорте ссылки на услугу ремапятся вместе с id.
+  Повторный `merge` для этих таблиц без `natural_key` создаёт дубли — это
+  стандартное поведение режима, описанное ниже.
+
 ## Режимы импорта
 
 | Режим | Поведение |

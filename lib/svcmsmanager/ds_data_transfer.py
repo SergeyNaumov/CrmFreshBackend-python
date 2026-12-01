@@ -52,6 +52,7 @@ FILE_COLS = {
   'ds_good_galery': {'photo': 'good_galery'},
   'ds_news': {'photo': 'news'},
   'ds_service': {'photo': 'services'},
+  'ds_service_galery': {'photo': 'service_galery'},
   'ds_slider': {'photo': 'block-images/slider'},
   # у const filedir -- корень files/project_<id>, значения в value часто без папки
 }
@@ -96,6 +97,7 @@ TABLES = {
   'ds_good_galery': dict(order=220, title='Фотогалерея товаров', natural_key=None, refs={'good_id': 'ds_good'}),
   'ds_good_faq': dict(order=225, title='Вопросы и ответы товаров', natural_key=None, refs={'good_id': 'ds_good'}),
   'ds_service_faq': dict(order=226, title='Вопросы и ответы услуг', natural_key=None, refs={'service_id': 'ds_service'}),
+  'ds_service_galery': dict(order=228, title='Фотогалерея услуги', natural_key=None, refs={'service_id': 'ds_service'}),
   'ds_article_faq': dict(order=227, title='Вопросы и ответы статей', natural_key=None, refs={'article_id': 'ds_article'}),
   'ds_params_catalog': dict(order=230, title='Характеристики по рубрикам', natural_key=None,
                             refs={'param_id': 'ds_params', 'catalog_id': 'ds_catalog'}),
