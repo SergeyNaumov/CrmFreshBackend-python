@@ -167,16 +167,16 @@ mysql -u svcms svcms < /tmp/missing_ddl.sql
 
 | Слой | Локально | Прод |
 |---|---|---|
-| Фронт | `~/projects/CrmFreshFront` | `/var/www/svcms/admin/frontend` (root vhost `admin3.design-b2b.com`) |
-| Бэкенд | `~/projects/CrmFreshBackend-python-async` | `/var/www/svcms/admin/backend` (сервис `svcms.admin`, `uvicorn main:app --port=3011`) |
+| Фронт | `~/projects/MY/CrmFreshFront` | `/var/www/svcms/admin/frontend` (root vhost `admin3.design-b2b.com`) |
+| Бэкенд | `~/projects/MY/CrmFreshBackend-python-async` | `/var/www/svcms/admin/backend` (сервис `svcms.admin`, `uvicorn main:app --port=3011`) |
 | API | `http://dev-crm.test/backend` | `https://admin3.design-b2b.com/backend/` → nginx `location /backend/` → `127.0.0.1:3011/` |
 
 ```bash
 # фронт (сборка + rsync dist/ в /var/www/svcms/admin/frontend)
-cd ~/projects/CrmFreshFront && ./build/svcms.admin
+cd ~/projects/MY/CrmFreshFront && ./build/svcms.admin
 
 # бэкенд: configs/svcmsadmin/ → conf/, lib/, routes/, db/ (rsync --delete)
-cd ~/projects/CrmFreshBackend-python-async && printf 'n\n' | bash sync/svcmsadmin.py
+cd ~/projects/MY/CrmFreshBackend-python-async && printf 'n\n' | bash sync/svcmsadmin.py
 sudo -n systemctl restart svcms.admin      # или дождаться --reload
 
 # проверка

@@ -1,6 +1,6 @@
 # Контракт с фронтендом (CrmFreshFront)
 
-Фронт — отдельный репозиторий `~/projects/CrmFreshFront` (Vue 3 + Vite +
+Фронт — отдельный репозиторий `~/projects/MY/CrmFreshFront` (Vue 3 + Vite +
 Vuetify 3). Конфиг бэкенда — это **схема администрируемой таблицы**, из которой
 фронт рендерит AdminTable / AdminTree / EditForm / Const. Фоновые скрипты в
 конфиге не описываются.

@@ -131,8 +131,8 @@ config=config_svcms_admin .venv/bin/python db/migrate_admin_menu_new.py
 --port=3011`), nginx `location /backend/` → `127.0.0.1:3011/`.
 
 ```bash
-cd ~/projects/CrmFreshFront && ./build/svcms.admin                  # сборка + rsync
-cd ~/projects/CrmFreshBackend-python-async && printf 'n\n' | bash sync/svcmsadmin.py
+cd ~/projects/MY/CrmFreshFront && ./build/svcms.admin                  # сборка + rsync
+cd ~/projects/MY/CrmFreshBackend-python-async && printf 'n\n' | bash sync/svcmsadmin.py
 sudo -n systemctl restart svcms.admin
 sudo -n systemctl is-active svcms.admin
 ```
