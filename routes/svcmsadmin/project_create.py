@@ -229,6 +229,7 @@ DS_CLONE_RULES = [
   ('ds_params', {}),
   ('ds_catalog', {'parent_id': 'ds_catalog'}),
   ('ds_bottom_menu', {'parent_id': 'ds_bottom_menu'}),
+  ('ds_delivery_methods', {}),
   ('ds_service', {'parent_id': 'ds_service'}),
   ('ds_service_faq', {'service_id': 'ds_service'}),
   ('ds_service_galery', {'service_id': 'ds_service'}),

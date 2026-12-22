@@ -67,6 +67,7 @@ TABLES = {
                       refs={'parent_id': 'ds_top_menu'}),
   'ds_bottom_menu': dict(order=50, title='Нижнее меню', natural_key=None, parent_col='parent_id',
                          refs={'parent_id': 'ds_bottom_menu'}),
+  'ds_delivery_methods': dict(order=55, title='Способы доставки', natural_key=['header']),
   'ds_brands': dict(order=60, title='Бренды', natural_key=['name']),
   'ds_clients': dict(order=70, title='Клиенты', natural_key=None),
   'ds_employee': dict(order=80, title='Сотрудники', natural_key=None),

@@ -154,6 +154,22 @@ robots/sitemap: `/robots.txt` и `/sitemap.xml`, заданные в `files`,
 `left_menu_item.vue` понимает `show`/`open`). Новый раздел = строка в
 `ds_options` + ключ в `DS_MENU_LAYOUT` (иначе уедет в конец «Контента»).
 
+## Способы доставки (`ds_delivery_methods`)
+
+Инструмент «Способы доставки» (`conf/ds_delivery_methods`, таблица
+`ds_delivery_methods`: `header`, `need_address`, `sort`, `enabled`) — в группе
+меню «Заявки/заказы». Опция `ds_options.config='ds_delivery_methods'`
+(`name='delivery_methods'`, `parent_id=20` «Корзина и заказы»), для проекта
+5852 включена в `ds_options_project`. Если у проекта нет включённых записей,
+движок сайта отдаёт дефолтный список: **Доставка, Курьер, Транспортная
+компания** (без «по Москве»); справочник пустым не заполняется. Корзина и
+форма 1 клика используют этот список; адрес зависит от `need_address`; заказ
+сохраняет `ds_zakaz.delivery_method` + `delivery_method_id` (старое
+`delivery_type` остаётся для совместимости). Миграция —
+`db/migrate_ds_delivery_methods.py`; контракт шаблона — `svcms-async/agent-doc/
+22_delivery_methods.md`; таблица добавлена в реестр `ds_data_transfer.py`,
+`DS_CLONE_RULES` и `PROJECT_TABLES`.
+
 ⚠️ **Антизомби:** если на сервере есть `conf_projects/project_<id>/left_menu.py`
 (не `.example`) — меню строится из файла, вся группировка и новые пункты
 игнорируются. Для демо-проектов (5837–5851) такие файлы переименовываются в

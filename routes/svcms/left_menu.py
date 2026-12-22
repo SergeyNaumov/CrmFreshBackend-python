@@ -80,6 +80,7 @@ DS_MENU_LAYOUT=[
   ('Заявки/заказы','fa fa-shopping-cart',[
     ('ds_form_submit',None),
     ('ds_zakaz','Заказы'),
+    ('ds_delivery_methods','Способы доставки'),
   ]),
 ]
 
