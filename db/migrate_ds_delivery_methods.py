@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS `ds_delivery_methods` (
 
 OPTION = dict(
   header='Способы доставки', name='delivery_methods', sort=205,
-  tool='admin-table', type='vue', config='ds_delivery_methods',
+  tool='admin-tree', type='vue', config='ds_delivery_methods',
   icon='fa fa-truck', parent_id=20,
 )
 
