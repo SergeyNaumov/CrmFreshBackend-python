@@ -131,7 +131,7 @@ async def save_value(R:dict, request: Request):
                         if os.path.isfile(form.filedir+'/'+const_record['value']):
                             os.remove(form.filedir+'/'+const_record['value'])
 
-                    save_base64_file(
+                    await save_base64_file(
                         filedir=form.filedir,
                         filename=filename,
                         src=R['src'],
