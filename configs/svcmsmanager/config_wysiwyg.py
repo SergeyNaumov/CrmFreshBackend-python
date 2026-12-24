@@ -4,6 +4,35 @@ def get_options():
     return {
             #'selector':f'#{name}.mce',
             'content_css': 'https://design-b2b.com/templates/2023/digitalstrateg.ru/css/styles.css',
+            # В iframe TinyMCE грузится старый CSS шаблона (content_css): он
+            # снимает маркеры списков (li{list-style:none; background:mark.svg})
+            # и не стилизует теги h1–h6. content_style идёт после content_css:
+            # возвращаем маркеры (включая inline list-style-type из редактора:
+            # circle/square/lower-alpha/...), отступы и типографику заголовков
+            # как на сайте конструктора (тема + токены _tokens-base).
+            # Размеры в px: в iframe content_css задаёт html{font-size:62.5%}.
+            'content_style': (
+                '.mce-content-body li{list-style:inherit;background:none;padding-left:0;margin-bottom:4px;}'
+                '.mce-content-body ul,.mce-content-body ol{margin:0 0 16px;padding:0 0 0 24px;}'
+                '.mce-content-body ul{list-style-type:disc;}'
+                '.mce-content-body ol{list-style-type:decimal;}'
+                '.mce-content-body ul ul{list-style-type:circle;}'
+                '.mce-content-body ul ul ul{list-style-type:square;}'
+                '.mce-content-body h1,.mce-content-body h2,.mce-content-body h3,'
+                '.mce-content-body h4,.mce-content-body h5,.mce-content-body h6'
+                '{font-weight:700;line-height:1.3;margin:32px 0 12px;}'
+                '.mce-content-body h1{font-size:43px;}'
+                '.mce-content-body h2{font-size:34px;}'
+                '.mce-content-body h3{font-size:22px;}'
+                '.mce-content-body h4{font-size:18px;}'
+                '.mce-content-body h5{font-size:16px;}'
+                '.mce-content-body h6{font-size:14px;}'
+                '.mce-content-body h1:first-child,.mce-content-body h2:first-child,'
+                '.mce-content-body h3:first-child,.mce-content-body h4:first-child,'
+                '.mce-content-body h5:first-child,.mce-content-body h6:first-child{margin-top:0;}'
+                '.mce-content-body pre{margin:0 0 16px;padding:12px 16px;background:#f5f7fa;border-radius:4px;'
+                'overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;white-space:pre-wrap;}'
+            ),
             'browser_spellcheck': True,
             'relative_urls' : False,
 
