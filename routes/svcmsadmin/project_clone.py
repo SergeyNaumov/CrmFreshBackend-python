@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from config import config as sysconfig
 from lib.background import enqueue, register_task
 from lib.authz import require_not_read_only
+from lib.domain_sync_mark import mark_domain_change
 from .common import manager, require_permission
 
 
@@ -110,11 +111,13 @@ async def run_project_clone(ctx):
     },
     errors=[],
   )
-  await ctx.db.save(
+  domain_id = await ctx.db.save(
     table='domain',
     data={'domain': new_domain, 'template_id': new_tid, 'project_id': new_pid},
     errors=[],
   )
+  if domain_id:
+    await mark_domain_change(ctx.db, domain_id)
 
   if login:
     await ctx.progress(35, 'Создаём менеджера')

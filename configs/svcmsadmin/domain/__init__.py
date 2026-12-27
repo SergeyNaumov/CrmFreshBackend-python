@@ -188,6 +188,9 @@ form={
           'description':'Значение',
           'type':'textarea',
           'name':'value',
+          'regexp_rules':[
+            '/^[^\r\n]*$/','Значение не должно содержать переводов строк (вставьте DKIM одной строкой)',
+          ],
           # presets: клик заполняет несколько полей записи (legacy set_txt_record)
           'presets':[
             {

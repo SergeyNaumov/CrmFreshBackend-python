@@ -77,3 +77,29 @@ export config=config_svcms_manager && .venv/bin/uvicorn --reload --port=5000 --w
 
 - Output in Russian
 - Generate all explanations, comments, and plans in Russian
+
+<!-- ssh-safety:start -->
+## SSH и SSHFS: правила безопасного подключения (обязательно)
+
+Серверы (`stg_w01`, `stg_w02`, `web01`, `spider` и др.) защищены от перебора:
+**≥4 новых TCP-подключений на SSH-порт за 60 секунд → DROP нашего IP на 60 с**
+(`iptables recent`). Один таймаут SYN уже даёт 4 ретрансляции, а каждая новая
+попытка продлевает бан — из-за этого «виснут» и SSH, и маунты.
+
+- **Никогда не использовать `ssh -S none`, `-o ControlMaster=no`, `-o ControlPath=none`**
+  для агентских/интерактивных `ssh`, `scp`, `rsync`. В `~/.ssh/config` уже настроен
+  общий сокет `Host *` (`ControlMaster auto`, `ControlPath ~/.ssh/cm/%C`,
+  `ControlPersist 10m`) — все вызовы должны идти через один мастер-сокет.
+- **Подключаться по алиасам из `~/.ssh/config`** (`ssh stg_w01`, `ssh stg_w02`,
+  `ssh web01.trade.su`, `ssh spider`), а не перебирать IP/порты вручную.
+- **Строго последовательно, без параллельных `ssh`/`scp`/`rsync`.** Объединять
+  проверки в один вызов (`ssh <alias> 'bash -s' < script.sh` или `cmd1; cmd2`).
+  Не открывать фоновые/интерактивные SSH-сессии и циклы переподключения.
+- **При `Connection timed out` / `Connection reset by peer` — СТОП, не ретраить.**
+  Подождать ≥130 с без единой попытки подключения (иначе бан продлевается).
+  Диагностика — через jump-хост `ssh -J web01.trade.su <alias>` (другой IP).
+- **SSHFS — только через `sshfs-monitor`.** Не запускать `sshfs` вручную и не делать
+  `pkill sshfs` / `fusermount -u`: используй `sshfsctl status|mount|remount <имя>`
+  (или `curl -X POST 127.0.0.1:8000/connections/<имя>/remount`). Массовый `grep`/`find`
+  по сотням каталогов запускать на сервере одним SSH-вызовом, а не по SSHFS.
+<!-- ssh-safety:end -->

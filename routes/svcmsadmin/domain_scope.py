@@ -17,6 +17,8 @@ import shutil
 
 from config import config as sysconfig
 
+from lib.domain_sync_mark import mark_domain_change
+
 
 # Схемы темы: строки домена (domain_id > 0); строки с domain_id=0 — общие пресеты,
 # их не копируем и не переносим.
@@ -135,6 +137,8 @@ async def copy_domain_lists(db, src_domain, dst_domain, parts=None, replace=True
       values=[dst_domain, src_domain], errors=errors,
     )
     result[table] = True
+  if any(t.startswith('domain_dns_records_') for t in result):
+    await mark_domain_change(db, dst_domain)
   return result
 
 
@@ -315,6 +319,7 @@ async def clone_template_for_domain(db, src_domain_id, dst_domain_id, new_folder
     values=[new_tid, old_tid], errors=errors,)
   await db.query(query='UPDATE domain SET template_id=%s WHERE domain_id=%s',
                  values=[new_tid, dst_domain_id], errors=errors)
+  await mark_domain_change(db, dst_domain_id)
   return new_tid, src.get('folder')
 
 

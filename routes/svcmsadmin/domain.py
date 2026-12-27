@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 
+from lib.domain_sync_mark import mark_domain_change
 from .common import require_permission
 
 
@@ -45,8 +46,9 @@ async def domain_lets_encrypt_a(request: Request, domain_id: int):
     errors=[],
   )
   await db.query(
-    query='UPDATE domain SET dns_serial=dns_serial+1 WHERE domain_id=%s',
+    query='UPDATE domain SET dns_serial=dns_serial+1, lets_encrypt_status=1 WHERE domain_id=%s',
     values=[domain_id],
     errors=[],
   )
+  await mark_domain_change(db, domain_id)
   return RedirectResponse(url=f'/edit_form/domain/{domain_id}', status_code=303)

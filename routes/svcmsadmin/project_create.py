@@ -13,6 +13,7 @@ from config import config as sysconfig
 from lib.background import enqueue, register_task
 from lib.password import hash_password
 from lib.authz import require_not_read_only
+from lib.domain_sync_mark import mark_domain_change, mark_domain_name_dirty
 from .common import manager, require_permission, create_domain_rkn
 from .domain_scope import copy_domain_constructor
 from .project_clone import COLS as CLONE_COLS
@@ -253,6 +254,7 @@ DS_CLONE_RULES = [
   ('ds_reviews', {}),
   ('ds_slider', {}),
   ('ds_text', {}),
+  ('ds_text_block', {}),
   ('ds_video', {}),
 ]
 
@@ -591,6 +593,7 @@ async def _rollback(db, created):
   template_id = created.get('template_id')
 
   if domain_id:
+    await mark_domain_name_dirty(db, domain_id, created.get('domain_name'))
     await db.query(query='DELETE FROM domain WHERE domain_id=%s', values=[domain_id], errors=errors)
   if template_id:
     await db.query(query='DELETE FROM template WHERE template_id=%s', values=[template_id], errors=errors)
@@ -1031,6 +1034,8 @@ async def run_project_create(ctx):
     if not domain_id:
       raise CreateError('не удалось создать домен %s' % domain)
     created['domain_id'] = domain_id
+    created['domain_name'] = domain
+    await mark_domain_change(db, domain_id)
     # MySQL в не-strict режиме усекает слишком длинные строки -- сверяем записанное,
     # иначе проект получит обрезанный домен (и rollback не удалит строку).
     drow = await db.query(

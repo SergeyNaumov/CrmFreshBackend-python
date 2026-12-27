@@ -182,7 +182,7 @@ robots/sitemap: `/robots.txt` и `/sitemap.xml`, заданные в `files`,
 помеченных блоков конструктора из /manager. Модель v3 (точечная + режимы):
 
 - У блока в JSON страницы — галка `params.tb_admin` (чекбокс в конструкторе,
-  типы `about`/`contact_form`/`text`) и стабильный `params.tb_id`
+  типы `about`/`contact_form`/`faq`/`text`) и стабильный `params.tb_id`
   (проставляет `page_save` → `ensure_tb_ids`).
 - Запись `ds_text_block` ключуется `(project_id, tb_key=tb_id)` — каждый
   помеченный экземпляр отдельной строкой. Код блока (`code`) у существующей
@@ -193,10 +193,11 @@ robots/sitemap: `/robots.txt` и `/sitemap.xml`, заданные в `files`,
   блока в колонке `blocks` (конверт `svcms.page_blocks` v2, тот же, что у
   конструктора). `header`/`body` в режиме блоков — зеркала для списка/поиска
   и пересчитываются из `blocks` (`refresh_mirrors`).
-- Режим `blocks` есть только у типов с `blocks_mode` в реестре (сейчас
-  `about`: title, text, image, badgeNum/badgeText, btn1*/btn2*, items[]).
-  `params`/`items` из реестра — «свои» для сервиса, `locked`
-  (`page_head`, `show_title`, `tb_admin`, `tb_id`) не перезаписываются.
+- Режим `blocks` есть только у типов с `blocks_mode` в реестре (`about`:
+  title, text, image, badgeNum/badgeText, btn1*/btn2*, items[]; `faq`:
+  header/sub + items[] `q`/`a`). `params`/`items` из реестра — «свои» для
+  сервиса, `locked` (`page_head`, `show_title`, `tb_admin`, `tb_id`) не
+  перезаписываются.
 - Синхронизация (`lib/svcmsmanager/text_blocks.py`, реестр `TEXT_BLOCK_MAP`):
   конструктор → таблица (`upsert_from_doc` после записи страницы, **после** —
   чтобы GC видел свежий JSON; пишет и зеркала, и `blocks`, поэтому док в
@@ -212,8 +213,16 @@ robots/sitemap: `/robots.txt` и `/sitemap.xml`, заданные в `files`,
 - Миграции: `db/migrate_ds_text_block.py` (таблица, опция, backfill),
   `db/migrate_ds_text_block_v2.py` (tb_key, перевод legacy-строк),
   `db/migrate_ds_text_block_v3.py` (`mode`/`blocks` + бэкфилл: `tb_id`,
-  `mode='blocks'` и `blocks` для about). Прогон обеих сторон —
+  `mode='blocks'` и `blocks` для `about`/`faq`). Прогон обеих сторон —
   `db/check_text_blocks_v3.py` (локальная БД, с откатом).
+- **Пустой список в `/manager` после прямой заливки `domain_page`:** таблица
+  `ds_text_block` наполняется только через `page_save` (`upsert_from_doc`) или
+  бэкфилл. Если `domain_page` залили SQL/сидом или скопировали из донора
+  (`project_create`/`deploy_project_data`), строки появятся после пересохранения
+  страницы в конструкторе либо прогона `db/migrate_ds_text_block_v3.py`
+  (идемпотентно проставит `tb_id` и заполнит таблицу). `DS_CLONE_RULES`
+  (`routes/svcmsadmin/project_create.py`) и `PROJECT_TABLES`
+  (`svcms-templates/tools/deploy_project_data.py`) включают `ds_text_block`.
 - Добавить новый тип: `TEXT_BLOCK_MAP` (+ `blocks_mode`/`params`/`items`,
   если нужен режим блоков) + `tb_admin` в `schema.json` типа (+
   `tb_admin`,`tb_id` в `_shared/contract/blocks.json`) + селект в

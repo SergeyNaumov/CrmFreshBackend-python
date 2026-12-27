@@ -55,6 +55,17 @@ TEXT_BLOCK_MAP = {
         'title': 'Блок «Контакты + форма»',
         'fields': {'header': 'header', 'body': 'sub'},
     },
+    'faq': {
+        'title': 'Блок «Вопросы и ответы» (FAQ)',
+        # Заголовок/подзаголовок секции — зеркала списка и поиска.
+        'fields': {'header': 'header', 'body': 'sub'},
+        # Полный редактор блока (вопросы/ответы в items[].q / items[].a).
+        'blocks_mode': True,
+        'params': ['header', 'sub'],
+        'items': ['q', 'a'],
+        # Раскладка блока — только из конструктора.
+        'locked': ['page_head'],
+    },
     'text': {
         'title': 'Текстовый блок',
         'fields': {'header': 'title', 'body': 'p1'},

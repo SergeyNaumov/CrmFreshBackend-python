@@ -23,6 +23,7 @@ from pydantic import BaseModel
 
 from lib.background import enqueue, register_task
 from lib.authz import require_not_read_only
+from lib.domain_sync_mark import mark_domain_change, mark_domain_name_dirty
 from .common import manager, require_permission
 from .domain_scope import (
   COMMON_PARTS, CONSTRUCTOR_PARTS, DOMAIN_THEME_TABLES,
@@ -202,6 +203,7 @@ async def _create_domain(db, src, new_domain, port, errors):
                        values=[new_id], onerow=1, errors=errors)
   if not row or (row.get('domain') or '') != new_domain:
     raise SyncError('домен %s не сохранён (проверьте длину/формат)' % new_domain)
+  await mark_domain_change(db, new_id)
   return new_id
 
 
@@ -214,6 +216,7 @@ async def _revert(db, state, warnings):
     except Exception as e:
       warnings.append('откат переноса не удался: %s' % e)
   if state.get('created_domain'):
+    await mark_domain_name_dirty(db, state['dst_domain_id'], state.get('created_domain_name'))
     await db.query(query='DELETE FROM domain WHERE domain_id=%s',
                    values=[state['dst_domain_id']], errors=[])
   if state.get('created_template'):
@@ -242,7 +245,8 @@ async def run_domain_sync(ctx):
   template_mode = p.get('template_mode') or 'inherit'
   delete_old = bool(p.get('delete_old'))
   state = {'src_domain_id': src_id, 'dst_domain_id': None, 'parts': parts,
-           'created_domain': False, 'created_template': None, 'moved': False}
+           'created_domain': False, 'created_domain_name': new_domain or None,
+           'created_template': None, 'moved': False}
 
   try:
     await ctx.progress(5, 'Проверки')
@@ -313,8 +317,12 @@ async def run_domain_sync(ctx):
       await ctx.progress(88, 'Удаляем исходный домен')
       await delete_domain_leftovers(db, src_id, errors=errors)
       _check(errors)
+      await mark_domain_name_dirty(db, src_id, src.get('domain'))
       await db.query(query='DELETE FROM domain WHERE domain_id=%s', values=[src_id], errors=errors)
       _check(errors)
+
+    # Домен-приёмник мог измениться (DNS/шаблон) — отмечаем его в любом случае.
+    await mark_domain_change(db, dst_id)
 
     await ctx.progress(100, 'Готово')
     dst_profile = await domain_profile(db, dst_id)

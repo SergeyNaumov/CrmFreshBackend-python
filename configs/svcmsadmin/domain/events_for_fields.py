@@ -3,6 +3,8 @@ import re
 import asyncio
 import subprocess
 
+from lib.domain_sync_mark import mark_domain_change
+
 
 # Легаси domain.pl: whois выполняется перед выводом поля whois.
 # Команда и разбор -- по аналогии с легаси.
@@ -119,6 +121,22 @@ async def domain_filter_code(form, field, row):
   return f'<a href="http://{value}" target="_blank">{label}</a>'
 
 
+# DNS-записи (1_to_m): любое изменение помечает домен для перегенерации зоны.
+# after_save_code вызывается и после insert, и после update записи.
+async def dns_after_save_code(form, field, data=None):
+  await mark_domain_change(form.db, form.id)
+
+
+async def dns_after_delete_code(form, field, data=None):
+  await mark_domain_change(form.db, form.id)
+
+
+_DNS_EVENTS = {
+  'after_save_code': dns_after_save_code,
+  'after_delete_code': dns_after_delete_code,
+}
+
+
 events = {
   'project_id': {
     'before_code': project_id_before_code,
@@ -133,4 +151,9 @@ events = {
   'ssl_steps': {
     'before_code': ssl_steps_before_code,
   },
+  'a_records': dict(_DNS_EVENTS),
+  'txt_records': dict(_DNS_EVENTS),
+  'mx_records': dict(_DNS_EVENTS),
+  'ns_records': dict(_DNS_EVENTS),
+  'cname_records': dict(_DNS_EVENTS),
 }
