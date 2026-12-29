@@ -316,6 +316,70 @@ async def _structure_from_pages(db, domain_id):
     return header, footer
 
 
+FOOTER_SLOGAN_CONST = 'footer_slogan'
+
+
+async def _footer_slogan_get(db, project_id):
+    """Значение константы «Footer слоган» проекта (None — строки в const нет)."""
+    if not project_id:
+        return None
+    try:
+        row = await db.query(
+            query='SELECT value FROM const WHERE project_id=%s AND name=%s',
+            values=[project_id, FOOTER_SLOGAN_CONST],
+            onerow=1,
+            errors=[],
+        ) or {}
+    except Exception:
+        return None
+    if 'value' not in row:
+        return None
+    val = row.get('value')
+    return None if val is None else str(val)
+
+
+async def _footer_slogan_apply(db, domain_id, footer):
+    """Подставляет константу «Footer слоган» в params блока «Подвал».
+
+    Поле в конструкторе и «Настройки сайта» (ds_const) правят один и тот же
+    текст: при чтении значение всегда берётся из const, а не из params.
+    """
+    if not isinstance(footer, dict):
+        return
+    project_id = await _project_id_for_domain(db, domain_id)
+    slogan = await _footer_slogan_get(db, project_id)
+    if slogan is None:
+        return
+    params = footer.get('params')
+    if not isinstance(params, dict):
+        params = {}
+        footer['params'] = params
+    params[FOOTER_SLOGAN_CONST] = slogan
+
+
+async def _footer_slogan_save(db, domain_id, footer):
+    """Сохраняет «Footer слоган» из блока «Подвал» в константу проекта."""
+    if not isinstance(footer, dict):
+        return
+    params = footer.get('params')
+    if not isinstance(params, dict) or FOOTER_SLOGAN_CONST not in params:
+        return
+    value = params.get(FOOTER_SLOGAN_CONST)
+    project_id = await _project_id_for_domain(db, domain_id)
+    if not project_id or value is None:
+        return
+    value = str(value)
+    await db.query(
+        query=(
+            'INSERT INTO const (project_id, name, value) '
+            'VALUES (%s, %s, %s) '
+            'ON DUPLICATE KEY UPDATE value=%s'
+        ),
+        values=[project_id, FOOTER_SLOGAN_CONST, value, value],
+        errors=[],
+    )
+
+
 async def _structure_get(db, domain_id):
     row = await db.query(
         query='SELECT header_blocks, footer_blocks FROM domain_constructor WHERE domain_id=%s',
@@ -329,6 +393,7 @@ async def _structure_get(db, domain_id):
         page_header, page_footer = await _structure_from_pages(db, domain_id)
         header = header if header is not None else page_header
         footer = footer if footer is not None else page_footer
+    await _footer_slogan_apply(db, domain_id, footer)
     return {'header': header, 'footer': footer}
 
 
@@ -691,6 +756,7 @@ async def structure_save(request: Request, r: StructureSaveIn):
     footer = _structure_payload(r.footer, 'footer')
     await _structure_store(db, r.domain_id, header, footer)
     await _structure_fanout(db, r.domain_id, header, footer)
+    await _footer_slogan_save(db, r.domain_id, footer)
     return {'success': True, 'errors': [], 'structure': {'header': header, 'footer': footer}}
 
 

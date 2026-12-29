@@ -6,12 +6,18 @@
 CONST_FIELDS = [
     ('main',   'orgname',       'Название компании',              'text'),
     ('main',   'slogan',        'Слоган',                         'text'),
+    # Текст под логотипом в подвале. Единый с полем «Footer слоган» в
+    # конструкторе (Шапка и подвал → Подвал): конструктор читает и пишет
+    # эту же константу (routes/svcmsadmin/page_constructor/__init__.py).
+    ('main',   'footer_slogan', 'Footer слоган',                  'textarea'),
     ('main',   'logo',          'Логотип',                        'file'),
     ('main',   'favicon',       'Favicon (иконка сайта, .svg/.png/.ico)', 'file'),
     ('main',   'good_placeholder','Фотозаглушка для товаров без фото (svg или png)', 'file'),
     ('main',   'phone',         'Телефон',                        'text'),
     ('main',   'phone_raw',     'Телефон (для ссылки tel:)',      'text'),
     ('main',   'email',         'E-mail',                         'text'),
+    ('main',   'email_for_zakaz', 'Email для заказов из корзины', 'text'),
+    ('main',   'email_for_feedback', 'Email для заявок с форм',   'text'),
     ('main',   'phones',        'Доп. телефоны (через запятую)',  'text'),
     ('main',   'work_time',     'Режим работы',                   'text'),
     # Вид шапки и строка поиска — глобальные для всего проекта (одна шапка
@@ -128,6 +134,27 @@ FIELD_EXTRA = {
     'header_layout': {'values': HEADER_LAYOUT_VALUES},
     'header_search': {'values': HEADER_SEARCH_VALUES},
     'main_h1_show': {'values': MAIN_H1_SHOW_VALUES},
+    'email_for_zakaz': {
+        'add_description': (
+            'Только заказы из корзины. Несколько адресов — через запятую. '
+            'Если поле пустое, письма о заказах не отправляются.'
+        ),
+    },
+    'email_for_feedback': {
+        'add_description': (
+            'Все формы сайта (обратный звонок, вопросы, отзывы и др.), кроме заказов '
+            'из корзины. Несколько адресов — через запятую. Если поле пустое, '
+            'заявки идут на основной «E-mail» выше.'
+        ),
+    },
+    'footer_slogan': {
+        'add_description': (
+            'Текст под логотипом в подвале сайта. Общий с полем «Footer слоган» '
+            'в конструкторе (Шапка и подвал → Подвал). Если поле пустое, выводится '
+            'текст по умолчанию: «<Название компании> — товары и услуги с гарантией '
+            'качества и доставкой по всей России».'
+        ),
+    },
 }
 # Подсказка под каждым полем SEO-шаблона (title/description/keywords).
 FIELD_EXTRA.update({
